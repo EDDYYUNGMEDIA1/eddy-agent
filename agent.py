@@ -2,6 +2,7 @@
 import json
 import os
 import sqlite3
+import ssl
 import urllib.error
 import urllib.request
 
@@ -107,7 +108,12 @@ def ask_gemini(contents):
         data=json.dumps(body).encode(),
         headers={"Content-Type": "application/json",
                  "x-goog-api-key": read_key()})
-    with urllib.request.urlopen(req, timeout=180) as res:
+    try:
+        import certifi
+        context = ssl.create_default_context(cafile=certifi.where())
+    except ImportError:
+        context = ssl.create_default_context()
+    with urllib.request.urlopen(req, timeout=180, context=context) as res:
         return json.load(res)["candidates"][0]["content"]
 
 
